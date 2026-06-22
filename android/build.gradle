@@ -76,8 +76,6 @@ android {
     dependencies {
         // Speedata PDA scanning plugin
         implementation files('libs/speedata/classes.jar')
-        // Zebra PDA scanning plugin
-        compileOnly files('libs/zebra/emdk-11.0.129.jar')
         // Chainway PDA scanning plugin
         implementation fileTree(dir: 'libs/chainway', include: ['*.jar'])
         // Flutter coroutine dependencies

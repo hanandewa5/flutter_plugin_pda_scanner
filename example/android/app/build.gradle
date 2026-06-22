@@ -81,6 +81,4 @@ flutter {
 }
 
 dependencies {
-    // Zebra PDA scanning plugin
-    // compileOnly files ('libs/zebra/emdk-11.0.129.jar')
 }

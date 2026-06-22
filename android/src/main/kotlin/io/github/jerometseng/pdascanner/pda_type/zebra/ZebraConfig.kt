@@ -1,83 +1,48 @@
 package io.github.jerometseng.pdascanner.pda_type.zebra
 
+import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import androidx.annotation.Keep
-import com.symbol.emdk.EMDKManager
-import com.symbol.emdk.EMDKResults
-import com.symbol.emdk.barcode.BarcodeManager
-import com.symbol.emdk.barcode.BarcodeManager.ConnectionState
-import com.symbol.emdk.barcode.BarcodeManager.ScannerConnectionListener
-import com.symbol.emdk.barcode.ScanDataCollection
-import com.symbol.emdk.barcode.ScanDataCollection.ScanData
-import com.symbol.emdk.barcode.Scanner
-import com.symbol.emdk.barcode.ScannerException
-import com.symbol.emdk.barcode.ScannerInfo
-import com.symbol.emdk.barcode.ScannerResults
-import com.symbol.emdk.barcode.StatusData
 import io.flutter.plugin.common.MethodChannel
-import kotlinx.coroutines.DelicateCoroutinesApi
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.GlobalScope
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import io.github.jerometseng.pdascanner.pda_type.CodeEmitterManager
+import io.github.jerometseng.pdascanner.util.DataUtil
 
 /**
- * Keep this class during Gradle packaging/proguard shrinking.
+ * Zebra scanner configuration backed by DataWedge.
  */
 @Keep
-class ZebraConfig (
+class ZebraConfig(
     private val context: Context,
     private val methodChannel: MethodChannel
-): CodeEmitterManager(methodChannel),
-    EMDKManager.EMDKListener,
-    Scanner.DataListener,
-    Scanner.StatusListener,
-    ScannerConnectionListener {
+): CodeEmitterManager(methodChannel) {
 
-
-    private val logTag = "ZEBRA"
-
-    // EMDK manager
-    private var emdkManager: EMDKManager? = null
-
-    // Barcode manager
-    private var barcodeManager: BarcodeManager? = null
-
-    // Scanner
-    private var scanner: Scanner? = null
-
-    // -- Overrides from CodeEmitterManager --
-    override fun open() {
-        try {
-            val emdkResults = EMDKManager.getEMDKManager(context, this)
-            if (emdkResults.statusCode == EMDKResults.STATUS_CODE.SUCCESS) {
-                logInfo("${logTag}: EMDK instance acquired successfully")
-            }else{
-                logError("${logTag}: failed to acquire EMDK instance")
-            }
-        } catch (ex: Exception) {
-            logError("${logTag}: error acquiring EMDK instance: $ex")
-        }
+    companion object {
+        private const val DATAWEDGE_SEND_ACTION = "com.symbol.datawedge.api.ACTION"
+        private const val DATAWEDGE_RETURN_ACTION = "com.symbol.datawedge.api.RESULT_ACTION"
+        private const val DATAWEDGE_RETURN_CATEGORY = "android.intent.category.DEFAULT"
+        private const val DATAWEDGE_EXTRA_SEND_RESULT = "SEND_RESULT"
+        private const val DATAWEDGE_SCAN_EXTRA_DATA_STRING = "com.symbol.datawedge.data_string"
+        private const val DATAWEDGE_SEND_CREATE_PROFILE = "com.symbol.datawedge.api.CREATE_PROFILE"
+        private const val DATAWEDGE_SEND_SET_CONFIG = "com.symbol.datawedge.api.SET_CONFIG"
+        private const val PROFILE_INTENT_ACTION_SUFFIX = ".SCAN"
+        private const val PROFILE_INTENT_BROADCAST = "2"
     }
 
-    // =======================
+    private val logTag = "ZEBRA"
+    private val profileIntentAction = "${context.packageName}$PROFILE_INTENT_ACTION_SUFFIX"
 
-    // -- EMDK open callback --
-    override fun onOpened(emdk: EMDKManager?) {
+    private var dataWedgeReceiver: BroadcastReceiver? = null
+
+    override fun open() {
         try {
-            this.emdkManager = emdk
-            this.barcodeManager =
-                emdkManager?.getInstance(EMDKManager.FEATURE_TYPE.BARCODE) as BarcodeManager
-            if(this.barcodeManager != null){
-                this.barcodeManager?.addConnectionListener(this)
-                logInfo("ZEBRA: barcodeManager connection listener added (EMDK opened)")
-                this.startScan()
-            }
+            createDataWedgeProfile(resolveProfileName())
+            registerDataWedgeReceiver()
+            logInfo("$logTag: DataWedge profile loaded")
         } catch (ex: Exception) {
-            logError("${logTag}：EMDKListener.onOpened: $ex")
+            logError("$logTag: failed to initialize DataWedge: $ex")
         }
-
     }
 
     override fun detach() {
@@ -89,132 +54,138 @@ class ZebraConfig (
     }
 
     override fun close() {
-        this.deInitScanner()
-        this.barcodeManager?.removeConnectionListener(this)
-        this.barcodeManager = null
-        this.emdkManager?.release(EMDKManager.FEATURE_TYPE.BARCODE)
-        log("info","$logTag: scan events stopped...")
+        unregisterDataWedgeReceiver()
+        log("info", "$logTag: DataWedge scanner stopped")
     }
 
-
-    override fun onClosed() {
-        try {
-            this.barcodeManager?.removeConnectionListener(this)
-            this.barcodeManager = null
-            this.emdkManager?.release(EMDKManager.FEATURE_TYPE.BARCODE)
-            this.emdkManager = null
-            logInfo("${logTag}: resources released")
-        } catch (ex: Exception) {
-            logError("${logTag}: error in onClosed: ${ex.message}")
+    private fun registerDataWedgeReceiver() {
+        if (dataWedgeReceiver != null) {
+            return
         }
-    }
-    // =======================
-
-    // -- Overrides from DataListener --
-    @OptIn(DelicateCoroutinesApi::class)
-    override fun onData(scanDataCollection: ScanDataCollection?) {
-        try {
-            GlobalScope.launch {
-                withContext(Dispatchers.Main){
-                    if (scanDataCollection != null && scanDataCollection.result == ScannerResults.SUCCESS) {
-                        val scanData: MutableList<ScanData> = scanDataCollection.scanData
-                        scanData.forEach {
-                            methodChannel.invokeMethod(CODE_EMITTER_METHOD, it.data)
-                        }
+        dataWedgeReceiver = object : BroadcastReceiver() {
+            override fun onReceive(receiverContext: Context?, intent: Intent?) {
+                if (intent?.action == profileIntentAction) {
+                    val barcode = intent.getStringExtra(DATAWEDGE_SCAN_EXTRA_DATA_STRING)
+                    if (!barcode.isNullOrBlank()) {
+                        methodChannel.invokeMethod(CODE_EMITTER_METHOD, barcode)
                     }
                 }
             }
-        } catch (ex: Exception) {
-            logError("onDataError：$ex")
+        }
+
+        val intentFilter = IntentFilter().apply {
+            addAction(profileIntentAction)
+            addAction(DATAWEDGE_RETURN_ACTION)
+            addCategory(DATAWEDGE_RETURN_CATEGORY)
+        }
+
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+            context.registerReceiver(dataWedgeReceiver, intentFilter, Context.RECEIVER_EXPORTED)
+        } else {
+            @Suppress("UnspecifiedRegisterReceiverFlag")
+            context.registerReceiver(dataWedgeReceiver, intentFilter)
         }
     }
 
-    // -- Overrides from StatusListener --
-    override fun onStatus(statusData: StatusData?) {
+    private fun unregisterDataWedgeReceiver() {
+        val receiver = dataWedgeReceiver ?: return
         try {
-            if (statusData != null) {
-                when (statusData.state) {
-                    StatusData.ScannerStates.IDLE -> {
-                        Thread.sleep(100)
-                        this.scanner?.read()
+            context.unregisterReceiver(receiver)
+        } catch (_: Exception) {
+        } finally {
+            dataWedgeReceiver = null
+        }
+    }
+
+    private fun createDataWedgeProfile(profileName: String) {
+        sendCommandString(DATAWEDGE_SEND_CREATE_PROFILE, profileName)
+
+        fun baseProfileConfig(): android.os.Bundle = android.os.Bundle().apply {
+            putString("PROFILE_NAME", profileName)
+            putString("PROFILE_ENABLED", "true")
+            putString("CONFIG_MODE", "UPDATE")
+            putParcelableArray(
+                "APP_LIST",
+                arrayOf(
+                    android.os.Bundle().apply {
+                        putString("PACKAGE_NAME", context.packageName)
+                        putStringArray("ACTIVITY_LIST", arrayOf("*"))
                     }
-                    else -> {}
-                }
+                )
+            )
+        }
+
+        val barcodeProfileConfig = baseProfileConfig().apply {
+            val barcodeConfig = android.os.Bundle().apply {
+                putString("PLUGIN_NAME", "BARCODE")
+                putString("RESET_CONFIG", "true")
+                putBundle("PARAM_LIST", android.os.Bundle())
             }
-        } catch (ex: Exception) {
-            logError("onStatusError：$ex")
-        }
-    }
 
-    // -- Overrides from ScannerConnectionListener --
-    override fun onConnectionChange(scannerInfo: ScannerInfo?, connectionState: ConnectionState?) {
-        try {
-            when(connectionState){
-                ConnectionState.CONNECTED -> initScanner()
-                ConnectionState.DISCONNECTED -> deInitScanner()
-                else -> {}
-            }
-        } catch (ex: Exception) {
-            logError("ScannerConnectionListener.onConnectionChange: $ex")
+            putBundle("PLUGIN_CONFIG", barcodeConfig)
         }
-    }
+        sendCommandBundle(DATAWEDGE_SEND_SET_CONFIG, barcodeProfileConfig)
 
-    // Deinitialize scanner
-    private fun deInitScanner(){
-        try {
-            scanner?.cancelRead()
-            scanner?.disable()
-        }catch (e:Exception){
-            logError("ZEBRA: deInitScanner 01: ${e.message}")
-        }
-        try{
-            scanner?.removeDataListener(this)
-            scanner?.removeStatusListener(this)
-        }catch (e:Exception){
-            logError("ZEBRA: deInitScanner 02: ${e.message}")
-        }
-        try{
-            scanner?.release()
-        }catch (e:Exception){
-            logError("ZEBRA: deInitScanner 03: ${e.message}")
-        }
-        scanner = null
-    }
-
-    // Start scanning
-    private fun startScan() {
-        try{
-            if (this.scanner == null) {
-                initScanner()
-            }
-        }catch (e:Exception){
-            logError("startScan: ${e}")
-        }
-    }
-
-    // Initialize scanner
-    private fun initScanner(){
-        try {
-            if(scanner == null){
-                scanner = barcodeManager?.getDevice(BarcodeManager.DeviceIdentifier.DEFAULT)
-                if(scanner == null){
-                    logInfo("Failed to get scanner device")
-                }else{
-                    logInfo("Scanner device acquired")
-                }
-                if(scanner != null){
-                    scanner?.addDataListener(this)
-                    scanner?.addStatusListener(this)
-                    try{
-                        scanner?.enable()
-                        logInfo("ZEBRA: data and status listeners added successfully")
-                    }catch (e:ScannerException){
-                        logError("ZEBRA: initScanner ${e.message}")
+        val keystrokeProfileConfig = baseProfileConfig().apply {
+            val keystrokeConfig = android.os.Bundle().apply {
+                putString("PLUGIN_NAME", "KEYSTROKE")
+                putString("RESET_CONFIG", "true")
+                putBundle(
+                    "PARAM_LIST",
+                    android.os.Bundle().apply {
+                        putString("keystroke_output_enabled", "false")
                     }
-                }
+                )
             }
-        }catch (e:Exception){
-            logError("initScanner: $e")
+
+            putBundle("PLUGIN_CONFIG", keystrokeConfig)
+        }
+        sendCommandBundle(DATAWEDGE_SEND_SET_CONFIG, keystrokeProfileConfig)
+
+        val intentProfileConfig = baseProfileConfig().apply {
+            val intentConfig = android.os.Bundle().apply {
+                putString("PLUGIN_NAME", "INTENT")
+                putString("RESET_CONFIG", "true")
+                putBundle(
+                    "PARAM_LIST",
+                    android.os.Bundle().apply {
+                        putString("intent_output_enabled", "true")
+                        putString("intent_action", profileIntentAction)
+                        putString("intent_delivery", PROFILE_INTENT_BROADCAST)
+                    }
+                )
+            }
+
+            putBundle("PLUGIN_CONFIG", intentConfig)
+        }
+        sendCommandBundle(DATAWEDGE_SEND_SET_CONFIG, intentProfileConfig)
+    }
+
+    private fun sendCommandString(command: String, parameter: String, sendResult: Boolean = false) {
+        val dwIntent = Intent().apply {
+            action = DATAWEDGE_SEND_ACTION
+            putExtra(command, parameter)
+            if (sendResult) {
+                putExtra(DATAWEDGE_EXTRA_SEND_RESULT, "true")
+            }
+        }
+        context.sendBroadcast(dwIntent)
+    }
+
+    private fun sendCommandBundle(command: String, parameter: android.os.Bundle) {
+        val dwIntent = Intent().apply {
+            action = DATAWEDGE_SEND_ACTION
+            putExtra(command, parameter)
+        }
+        context.sendBroadcast(dwIntent)
+    }
+
+    private fun resolveProfileName(): String {
+        val appName = context.applicationInfo.loadLabel(context.packageManager)?.toString()?.trim()
+        return if (appName.isNullOrBlank()) {
+            context.packageName
+        } else {
+            appName
         }
     }
 }
