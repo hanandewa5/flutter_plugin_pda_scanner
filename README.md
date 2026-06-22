@@ -1,150 +1,150 @@
-<div align=center><img src="https://gitee.com/zengxingshun/flutter_plugin_pda_scanner/raw/master/photos/LOGO.png" alt="flutter_plugin_pda_scanner" style="zoom: 67%;" /></div>
+<div align=center><img src="https://github.com/JeromeTseng/flutter_plugin_pda_scanner/blob/master/photos/LOGO.png?raw=true" alt="flutter_plugin_pda_scanner" style="zoom: 67%;" /></div>
 
 <h2 align="center" style="font-weight: bold;margin-top:-20px">flutter_plugin_pda_scanner v3.0.5</h2>
 
-<h4 align="center" style="margin-top: -5px;">一款基于Flutter开发的支持多种PDA扫码的插件</h4>
+<h4 align="center" style="margin-top: -5px;">A Flutter Plugin for PDA Barcode Scanning</h4>
 
 <p align="center">
 	<a href="https://gitee.com/zengxingshun/flutter_plugin_pda_scanner"><img src="https://img.shields.io/badge/pda_scanner-v3.0.5-brightgreen.svg" alt=""></a>
 	<a href="https://gitee.com/zengxingshun/flutter_plugin_pda_scanner/blob/master/LICENSE"><img src="https://img.shields.io/github/license/mashape/apistatus.svg" alt=""></a>
-    <a href=""><img src="https://img.shields.io/badge/微信-1340756449-blue.svg" alt=""></a>
+    <a href=""><img src="https://img.shields.io/badge/WeChat-1340756449-blue.svg" alt=""></a>
     <a href="https://gitee.com/zengxingshun"><img src="https://img.shields.io/badge/author-Jerome-08979c" alt=""></a>
     <a href="https://gitee.com/zengxingshun/flutter_plugin_pda_scanner/blob/master/LICENSE"><img src="https://img.shields.io/badge/language-dart%20/%20kotlin-red.svg" alt=""></a>
 </p>
 
-#### [README DOCS FOR ENGLISH](https://github.com/JeromeTseng/flutter_plugin_pda_scanner/blob/master/README_en.md)
+#### [Chinese Documentation](https://gitee.com/zengxingshun/flutter_plugin_pda_scanner/blob/master/README.md)
 
-# 一、介绍 ✨
+# Introduction ✨
 
-这是一款专为Flutter开发者设计的PDA扫码插件，支持多种品牌和型号的PDA设备，包括但不限于斑马、海康威视、远望谷、思必拓和东集seuic等。插件提供了自动和手动两种初始化方式，以适应不同的开发需求和场景。
+This plugin provides PDA barcode scanning for Flutter, with support for multiple device brands and models, including Zebra, Hikvision, Invengo, Speedata, and Seuic. It supports both automatic and manual initialization to fit different integration needs.
 
-### 🔹特点：
+### 🔹Features:
 
-- **多设备支持**：经过测试，兼容多款主流PDA设备。
-- **广播监听**：支持通过广播行为手动注册监听PDA扫码。
-- **事件监听**：通过tag区分，可以同时监听多个扫码事件。
-- **API丰富**：提供多种API，包括初始化、监听、关闭扫码器等。
-- **声音提示**：包含成功、失败的声音提示功能。
+- **Multi-device support**: Tested with popular PDA devices.
+- **Broadcast listening**: Supports manual broadcast registration for scan events.
+- **Event listening**: Supports multiple simultaneous listeners using tags.
+- **Comprehensive API**: Includes initialization, event handling, and scanner control.
+- **Audio prompts**: Includes success and failure prompts.
 
-### 🔹使用方法：
+### 🔹Usage:
 
-1. **安装**：通过`pubspec.yaml`添加依赖。
-2. **导入**：在Flutter项目中导入`flutter_plugin_pda_scanner`包。
-3. **初始化**：在`main`函数中初始化插件，并使用`await`等待完成。
-4. **监听事件**：通过`on`方法设置事件监听，使用tag作为标识。
-5. **取消监听**：使用`off`方法取消特定tag的监听或`offAll`取消所有监听。
+1. **Install**: Add the dependency in `pubspec.yaml`.
+2. **Import**: Import the `flutter_plugin_pda_scanner` package in your Flutter project.
+3. **Initialize**: Initialize in `main` and use `await` for completion.
+4. **Listen**: Register listeners with `on`, using tags as identifiers.
+5. **Unlisten**: Use `off` for one tag or `offAll` for all listeners.
 
-已测试的型号有：
+### Supported Models:
 
 ```text
-斑马：MC3300x
-海康威视(Hikivision)：DS-MDT201
-远望谷：不明确
-思必拓：T60
-东集seuic：CRUISE2 5G
+Zebra: MC3300x
+Hikvision: DS-MDT201
+Invengo: Not specified
+Speedata: T60
+Seuic: CRUISE2 5G
 ...
-同时支持根据广播行为手动注册广播监听PDA扫码
+Manual broadcast listener registration is also supported.
 ```
 
-**_可先 [下载](https://gitee.com/zengxingshun/flutter_plugin_pda_scanner/releases/download/V3.0.5/pda_scanner-V3.0.5.apk) 示例 app 进行测试，如需要集成 native 方式扫码的 PDA，请加我微信反馈，欢迎 fork 及 pr 。_**
+**You can [download](https://github.com/JeromeTseng/flutter_plugin_pda_scanner/releases/download/V3.0.5/pda_scanner-V3.0.5.apk) the sample app for testing. For native PDA scanning integration questions, contact via WeChat. Forks and PRs are welcome.**
 
-| <img src="https://gitee.com/zengxingshun/flutter_plugin_pda_scanner/raw/master/photos/home.jpg" style="zoom: 67%;" /> | <img src="https://gitee.com/zengxingshun/flutter_plugin_pda_scanner/raw/master/photos/model_page.jpg" style="zoom: 67%;" /> | <img src="https://gitee.com/zengxingshun/flutter_plugin_pda_scanner/raw/master/photos/set_broadcast.jpg" style="zoom: 67%;" /> |
+| <img src="https://github.com/JeromeTseng/flutter_plugin_pda_scanner/blob/master/photos/home.jpg?raw=true" style="zoom: 67%;" /> | <img src="https://github.com/JeromeTseng/flutter_plugin_pda_scanner/blob/master/photos/model_page.jpg?raw=true" style="zoom: 67%;" /> | <img src="https://github.com/JeromeTseng/flutter_plugin_pda_scanner/blob/master/photos/set_broadcast.jpg?raw=true" style="zoom: 67%;" /> |
 |:--------------------------------------------------:|:--------------------------------------------------------:|:-----------------------------------------------------------:|
 
-➡ **如果是集成蓝牙扫码枪/USB扫码枪，请移步至另一个优秀开源库：[liyufengrex/flutter_scan_gun: flutter：usb 即插款扫码枪通用方案。](https://github.com/liyufengrex/flutter_scan_gun)**
+➡ **For Bluetooth/USB scanner integration, see: [liyufengrex/flutter_scan_gun](https://github.com/liyufengrex/flutter_scan_gun).**
 
-# 二、使用方式 📔
+# Setup 📔
 
-## 1. 安装
+## 1. Installation
 
-将以下内容添加到你的 `pubspec.yaml` 文件中
+Add this to `pubspec.yaml`:
 
 ```yaml
 dependencies:
   flutter_plugin_pda_scanner: ^3.0.5
 ```
 
-## 2. 导入
+## 2. Import
 
 ```dart
 import 'package:flutter_plugin_pda_scanner/pda_utils.dart';
 ```
 
-## 3. 初始化
+## 3. Initialization
 
-* ### 自动初始化
+* ### Automatic Initialization
 
 ```dart
-// 请在main函数的runApp调用之前初始化
+// Initialize before the runApp call in the main function
 void main() async {
   await PdaUtils.init();
   runApp(const MyApp());
 }
 
-// 监听事件 可以监听多个事件 用tag进行区分
+// Register listener(s), distinguished by tag
 PdaUtils.on("tag", (barcode) {
-// 接收回调的条码...
+// Handle scanned barcode
 });
 
-// 取消tag上的监听
+// Remove listener by tag
 PdaUtils.off("tag");
 ```
 
-* ### 手动初始化
+* ### Manual Initialization
 
 ```dart
-// 传入广播action 和要获取的数据标签 label
+// Pass broadcast action and data label
 await PdaUtils.initByCustom("com.action.scannersrvice...","data");
 
-// 监听事件 可以监听多个事件 用tag进行区分
+// Register listener(s), distinguished by tag
 PdaUtils.on("tag", (barcode) {
-// 接收回调的条码...
+// Handle scanned barcode
 });
 
-// 取消tag上的监听
+// Remove listener by tag
 PdaUtils.off("tag");
 ```
 
-🔷 **_这里的tag相当于一个id，每个界面定义一个唯一的标识，相当于标记哪个界面监听了扫码事件，页面销毁时也根据这个id取消监听，避免内存泄漏。_**
+🔷 **Tags act as unique listener IDs. Use one unique tag per screen and remove it on dispose to avoid memory leaks.**
 
-🔷 **_条码内容会经过处理，首尾的空白字符（换行符、制表符、空格）都会被替换成空字符串，但是字符中间的空白字符不会替换_**
+🔷 **Barcode content is trimmed at the start and end (newline/tab/space). Internal whitespace is preserved.**
 
-## 4. Api详情
+## 4. API Details
 
-| api                    | 说明                                                                                                    | 调用示例                                       |
-|------------------------|-------------------------------------------------------------------------------------------------------|--------------------------------------------|
-| init                   | <div style="width:220px">初始化PDA插件，在runApp方法之前调用，注意：该方法内有大量异步操作，请结合await等待init操作完成。</div>              | await PdaUtils.init();                     |
-| initByCustom           | <div style="width:220px">手动初始化PDA插件<br>action：广播行为<br>label：扫码内容获取标签</div>                            | await PdaUtils.initByCustom(action,label); |
-| getInitLogList         | 获取初始化日志                                                                                               | PdaUtils.getInitLogList();                 |
-| isThisPDASupported     | 该PDA设备是否支持扫码                                                                                          | PdaUtils.isThisPDASupported();             |
-| getPDAModel            | 获取设备型号名称                                                                                              | PdaUtils.getPDAModel();                    |
-| getPlatformVersion     | 获取安卓系统版本                                                                                              | PdaUtils.getPlatformVersion();             |
-| on                     | <div style="width:220px">监听扫码事件，每次扫码事件传入tag字符串作为独立监听标识</div>                                          | PdaUtils.on('tag',(barcode){...});         |
-| getOnTagList           | 获取订阅的tag标识列表                                                                                          | PdaUtils.getOnTagList();                   |
-| off                    | 取消对tag上的监听                                                                                            | PdaUtils.off('tag');                       |
-| offAll                 | 取消所有监听事件                                                                                              | PdaUtils.offAll();                         |
-| errorSoundDudu         | 嘟嘟警告提示音                                                                                               | PdaUtils.errorSoundDudu();                 |
-| successSoundHumanVoice | 扫码成功的人声提示                                                                                             | PdaUtils.successSoundHumanVoice();         |
-| errorSoundHumanVoice   | <div style="width:220px">扫码失败的人声提示，可传入bool类型参数playErrorSoundDudu，即播放失败人声时是否播放嘟嘟警告提示音，该参数默认为true</div> | PdaUtils.errorSoundHumanVoice();           |
-| navigateToSystemHome   | <div style="width:220px">返回系统桌面，原生返回系统桌面后再进入app时会重启app，返回系统桌面时拦截调用该方法后不会有该情况</div>                    | PdaUtils.navigateToSystemHome();           |
-| closeScanner           | 手动关闭扫码器                                                                                               | PdaUtils.closeScanner();                   |
+| API                    | **Description**                                              | **Example**                                |
+| ---------------------- | ------------------------------------------------------------ | ------------------------------------------ |
+| init                   | <div style="width:220px">Initialize the PDA plugin. Call before `runApp`. This method performs async work, so use `await`.</div> | await PdaUtils.init();                     |
+| initByCustom           | <div style="width:220px">Manual initialization<br>action: broadcast action<br>label: data label key</div> | await PdaUtils.initByCustom(action,label); |
+| getInitLogList         | Get initialization logs                                      | PdaUtils.getInitLogList();                 |
+| isThisPDASupported     | Whether this PDA device supports barcode scanning            | PdaUtils.isThisPDASupported();             |
+| getPDAModel            | Get the device model name                                    | PdaUtils.getPDAModel();                    |
+| getPlatformVersion     | Get the Android system version                               | PdaUtils.getPlatformVersion();             |
+| on                     | <div style="width:220px">Subscribe to scan events. Use `tag` as an independent listener ID.</div> | PdaUtils.on('tag',(barcode){...});         |
+| getOnTagList           | Get the list of subscribed tag identifiers                   | PdaUtils.getOnTagList();                   |
+| off                    | Cancel listening on the tag                                  | PdaUtils.off('tag');                       |
+| offAll                 | Cancel all listening events                                  | PdaUtils.offAll();                         |
+| errorSoundDudu         | Dudu warning sound                                           | PdaUtils.errorSoundDudu();                 |
+| successSoundHumanVoice | Human voice prompt for successful scanning                   | PdaUtils.successSoundHumanVoice();         |
+| errorSoundHumanVoice   | <div style="width:220px">Play failed-scan voice prompt. Optional `playErrorSoundDudu` controls whether the dudu beep also plays (default: true).</div> | PdaUtils.errorSoundHumanVoice();           |
+| navigateToSystemHome   | <div style="width:220px">Go to system Home without killing the app process, helping avoid restart behavior in some devices.</div> | PdaUtils.navigateToSystemHome();           |
+| closeScanner           | Manually close the scanner                                   | PdaUtils.closeScanner();                   |
 
-## 5. PDA扫码示例
+## 5. PDA Scanning Example
 
 ```dart
 import 'package:flutter/material.dart';
 import 'package:flutter_plugin_pda_scanner/pda_utils.dart';
 
 void main() async {
-  // 初始化PDA扫码 加上await关键字等待初始化完成
+  // Initialize PDA scanning and await completion
   await PdaUtils.init();
   runApp(MaterialApp(
-    title: 'PDA扫码示例',
+    title: 'PDA Scanning Example',
     theme: ThemeData(
       colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
       useMaterial3: true,
     ),
-    home: const MyHomePage(title: 'PDA扫码示例'),
+    home: const MyHomePage(title: 'PDA Scanning Example'),
   ));
 }
 
@@ -176,19 +176,19 @@ class _MyHomePageState extends State<MyHomePage> {
           children: <Widget>[
             ElevatedButton(
               onPressed: () {
-                // 监听事件 可以监听多个事件 用tag进行区分
+                // Register listener(s), distinguished by tag
                 PdaUtils.on("tag", (barcode) {
                   showDialogFunction(context, barcode);
                 });
               },
-              child: const Text("监听扫码事件"),
+              child: const Text("Listen"),
             ),
             ElevatedButton(
               onPressed: () {
-                // 取消监听
+                // Remove listener
                 PdaUtils.off("tag");
               },
-              child: const Text("取消监听扫码事件"),
+              child: const Text("Stop Listening"),
             )
           ],
         ),
@@ -196,7 +196,7 @@ class _MyHomePageState extends State<MyHomePage> {
     );
   }
 
-  /// showDialog
+  /// Show barcode dialog
   showDialogFunction(BuildContext context, String barcode) async {
     if (_dialogShow) {
       _dialogShow = false;
@@ -207,7 +207,7 @@ class _MyHomePageState extends State<MyHomePage> {
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
-          title: const Text("条码内容"),
+          title: const Text("Barcode Content"),
           content: Text(barcode),
         );
       },
@@ -217,12 +217,11 @@ class _MyHomePageState extends State<MyHomePage> {
 }
 ```
 
-# 三、额外说明【斑马ZEBRA】 ⚡
+# Zebra Notes ⚡
 
-**_ZEBRA（斑马）的 PDA 发生闪退或其他情况则需要做以下额外配置，您需要在您Flutter项目的安卓目录下的 <span style="color:red;font-weight:bold">
-AndroidManifest.xml</span> 中加入以下内容_**
+**If Zebra PDA devices crash or behave unexpectedly, apply the extra Android setup below in <span style="color:red;font-weight:bold">AndroidManifest.xml</span>.**
 
-### 1、在 `manifest` 节点下加入
+### 1. Add under `manifest`
 
 ```xml
 <uses-permission android:name="com.symbol.emdk.permission.EMDK" />
@@ -231,25 +230,25 @@ AndroidManifest.xml</span> 中加入以下内容_**
 </queries>
 ```
 
-### 2、在 `application` 节点下加入
+### 2. Add under `application`
 
 ```xml
 <uses-library android:name="com.symbol.emdk" android:required="false" />
 <uses-library android:name="com.rscja.scanner" android:required="false" />
 ```
 
-### 3、在项目\android\app下新建 libs 文件夹
+### 3. Create `libs` under `android/app`
 
-将  `emdk-11.0.129.jar` 放入该文件夹中，可在zebra官方进行下载 或者在我提供的assets中进行下载。
+Place `emdk-11.0.129.jar` in that folder. You can download it from Zebra or use the provided assets.
 
-在项目app下的build.gradle文件的dependencies下添加
+Add this under `dependencies` in your app-level `build.gradle`:
 
 ```groovy
-// 斑马PDA
+// ZEBRA PDA
 compileOnly files('libs/emdk-11.0.129.jar')
 ```
 
-以下为Zebra相关问题：
+Related Zebra references:
 
 [android - How to use Zebra EMDK in release build? - Stack Overflow](https://stackoverflow.com/questions/70899282/how-to-use-zebra-emdk-in-release-build)
 
@@ -257,9 +256,9 @@ compileOnly files('libs/emdk-11.0.129.jar')
 
 [Basic Scanning with Barcode API - TechDocs (zebra.com)](https://techdocs.zebra.com/emdk-for-android/11-0/tutorial/tutbasicscanningapi/)
 
-# 四、打包异常说明 💥
+# Build Exception Instructions 💥
 
-**如果在运行 `flutter build apk`出现如下异常**
+**If you encounter the following exception when running`flutter build apk`**
 
 ```text
 ERROR: Missing classes detected while running R8. Please add the missing classes or apply additional keep rules that are generated in [your_flutter_project]\build\app\outputs\mapping\release\missing_rules.txt.
@@ -274,12 +273,12 @@ Missing class com.symbol.emdk.EMDKResults (referenced from: void io.github.jerom
 FAILURE: Build failed with an exception.
 ```
 
-**请在` [your_flutter_project]\android\app\proguard-rules.pro  ` 文件中添加如下内容：**
+**Please add the following content to the` [your_flutter_project]\android\app\proguard-rules.pro  ` file**
 
 ```
 -dontwarn com.symbol.emdk.**
 ```
 
-如图：
+As shown in the figure：
 
-<img src="https://gitee.com/zengxingshun/flutter_plugin_pda_scanner/raw/master/photos/r8mix.png" style="zoom: 80%;" />
+<img src="https://github.com/JeromeTseng/flutter_plugin_pda_scanner/blob/master/photos/r8mix.png?raw=true" style="zoom: 80%;"  alt=""/>

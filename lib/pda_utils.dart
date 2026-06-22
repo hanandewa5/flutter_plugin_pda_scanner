@@ -6,58 +6,58 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-// 扫码回调的参数
+// Barcode scan callback signature
 typedef Callback = void Function(String barcode);
 
-/// PDA工具类
+/// PDA utility class
 abstract class PdaUtils {
-  // 方法通道
+  // Method channel
   static const _methodChannel =
       MethodChannel("io.github.jerometseng/flutter_plugin_pda_scanner");
 
-  // 扫码成功音频资源
+  // Audio player for scan success prompt
   static final AudioPlayer _scanSuccessAudioPlayer = AudioPlayer();
 
-  // 扫码失败音频资源
+  // Audio player for scan failure prompt
   static final AudioPlayer _scanFailureAudioPlayer = AudioPlayer();
 
-  // PDA是否进行过初始化
+  // Whether PDA scanner has been initialized
   static bool _initFlag = false;
 
-  // 日志标签
+  // Log tag
   static const String logTag = "PDA_SCANNER#";
 
-  // 扫码触发的回调函数
+  // Registered barcode callbacks
   static final Map<String, Callback> _callback = {};
 
-  // 日志集合
+  // Initialization log list
   static final List<InitLogModel> _logList = [];
 
-  /// 初始化PDA扫码枪
+  /// Initialize PDA scanner
   static Future<void> init() async {
     WidgetsFlutterBinding.ensureInitialized();
     if (!Platform.isAndroid) {
-      throw Exception(['PDA插件只支持安卓系统设备！']);
+      throw Exception(['This plugin supports Android devices only.']);
     }
     if (_initFlag) {
-      log('PdaUtils已经进行过初始化操作。', name: logTag);
+      log('PdaUtils is already initialized.', name: logTag);
       return;
     }
-    // 设置通道回调
+    // Set method channel callback
     _setMethodCallback();
-    // 调用安卓初始化PDA方法 标记PDA已进行过初始化
+    // Call Android init method and mark initialization status
     bool? initSuccess = await _methodChannel.invokeMethod<bool>('initScanner');
     if (initSuccess ?? false) {
       _initFlag = true;
-      log('PDA扫码器初始化完成', name: logTag);
+      log('PDA scanner initialized.', name: logTag);
     }
-    // 设置音频
+    // Load prompt audio resources
     _loadScanAudioPlayer();
   }
 
-  /// 自定义初始化扫码枪
-  /// action: 广播行为
-  /// label: 获取数据的标签
+  /// Initialize scanner with custom broadcast config
+  /// action: broadcast action
+  /// label: data label key
   static Future<void> initByCustom(
     String action,
     String label, {
@@ -65,11 +65,11 @@ abstract class PdaUtils {
   }) async {
     WidgetsFlutterBinding.ensureInitialized();
     if (!Platform.isAndroid) {
-      throw Exception(['PDA插件只支持安卓系统设备！']);
+      throw Exception(['This plugin supports Android devices only.']);
     }
-    // 设置通道回调
+    // Set method channel callback
     _setMethodCallback();
-    // 调用安卓初始化PDA方法 标记PDA已进行过初始化
+    // Call Android init method and mark initialization status
     bool? initSuccess = await _methodChannel.invokeMethod<bool>(
       'initScannerCustom',
       {
@@ -80,33 +80,33 @@ abstract class PdaUtils {
     );
     if (initSuccess ?? false) {
       _initFlag = true;
-      log('PDA扫码器初始化完成', name: logTag);
+      log('PDA scanner initialized.', name: logTag);
     }
-    // 设置音频
+    // Load prompt audio resources
     _loadScanAudioPlayer();
   }
 
-  /// 设置通道回调
+  /// Set method channel callback
   static void _setMethodCallback() {
     _methodChannel.setMethodCallHandler((call) async {
       switch (call.method) {
         case 'sendBarcodeToFlutter':
-          // 获取到的条码内容
+          // Get scanned barcode content
           String? barcodeContent = call.arguments;
           if (barcodeContent != null) {
-            // 开发模式下打印接受条码的内容
+            // Print scanned barcode in debug mode
             if (kDebugMode) {
-              log("接收到条码内容: $barcodeContent\t时间：${DateTime.now()}",
+              log("Received barcode: $barcodeContent\ttime: ${DateTime.now()}",
                   name: logTag);
             }
-            // 遍历所有回调函数 并进行调用
+            // Invoke all registered callbacks
             _callback.forEach((tag, callback) {
               callback.call(barcodeContent);
             });
           }
           break;
         case 'sendLogToFlutter':
-          // 添加
+          // Add log entry
           List<String> logs = (call.arguments as String).split('###&&&***');
           if (logs.length == 3) {
             _logList.add(InitLogModel(
@@ -121,88 +121,88 @@ abstract class PdaUtils {
     });
   }
 
-  /// 检测是否调用过初始化方法
+  /// Check whether initialization has already been called
   static void _checkIsInit() {
     if (!_initFlag) {
       throw Exception([
-        '请在合适的时机使用\nPdaUtils.init()\t或\nPdaUtils.initByCustom(action,label)\n方法初始化 flutter_plugin_pda_scanner 插件！'
+        'Initialize flutter_plugin_pda_scanner first:\nPdaUtils.init()\nor\nPdaUtils.initByCustom(action,label).'
       ]);
     }
   }
 
-  /// 设置音频
+  /// Load audio resources
   static void _loadScanAudioPlayer() async {
-    // 设置成功音频资源
+    // Set success audio resource
     var scanSuccessAudioResource = await rootBundle.load(
         'packages/flutter_plugin_pda_scanner/assets/audio/scan_success.wav');
     _scanSuccessAudioPlayer.setReleaseMode(ReleaseMode.stop);
     _scanSuccessAudioPlayer
         .setSource(BytesSource(scanSuccessAudioResource.buffer.asUint8List()));
-    // 设置失败音频资源
+    // Set failure audio resource
     var scanFailureAudioResource = await rootBundle.load(
         'packages/flutter_plugin_pda_scanner/assets/audio/scan_failure.wav');
     _scanFailureAudioPlayer.setReleaseMode(ReleaseMode.stop);
     _scanFailureAudioPlayer
         .setSource(BytesSource(scanFailureAudioResource.buffer.asUint8List()));
-    log('扫码音频资源加载成功！', name: logTag);
+    log('Scan audio resources loaded successfully.', name: logTag);
   }
 
-  /// 查询该PDA是否支持扫码
+  /// Check whether this PDA supports scanning
   static Future<bool> isThisPDASupported() async {
     _checkIsInit();
     return await _methodChannel.invokeMethod('isPDASupported') ?? false;
   }
 
-  /// 获取PDA设备型号
+  /// Get PDA device model
   static Future<String> getPDAModel() async {
     _checkIsInit();
-    return await _methodChannel.invokeMethod('getPDAModel') ?? '未知';
+    return await _methodChannel.invokeMethod('getPDAModel') ?? 'Unknown';
   }
 
-  /// 获取安卓系统版本
+  /// Get Android system version
   static Future<String> getPlatformVersion() async {
     _checkIsInit();
     return await _methodChannel.invokeMethod<String>('getPlatformVersion') ??
-        '未知系统版本';
+        'Unknown system version';
   }
 
-  /// 订阅扫码事件
+  /// Subscribe to scan events
   static void on(String tag, Callback emitterCallback) {
     _checkIsInit();
     _callback[tag] = emitterCallback;
   }
 
-  /// 根据tag取消扫码订阅
+  /// Cancel scan subscription by tag
   static void off(String tag) {
     _checkIsInit();
     _callback.remove(tag);
-    log("取消监听tag: $tag", name: logTag);
+    log("Canceled listener for tag: $tag", name: logTag);
   }
 
-  /// 取消全部扫码订阅
+  /// Cancel all scan subscriptions
   static void offAll() {
     _checkIsInit();
     _callback.clear();
-    log('取消所有tag监听', name: logTag);
+    log('Canceled all tag listeners.', name: logTag);
   }
 
-  /// 嘟嘟错误提示音
+  /// Dudu error alert sound
   static void errorSoundDudu() {
     _checkIsInit();
     _methodChannel.invokeMethod('errorSound');
   }
 
-  /// 扫码成功的人声
-  /// 考虑到扫码频率快 如果使用单例audioplayer则必须等待上一次音频播放完成才能播放下一个
-  /// 导致音频播放节奏跟不上扫码速度 不太符合实际场景 故每次播放都新建一个audioplayer
+  /// Voice prompt for a successful scan
+  /// High-frequency scanning can overlap audio playback.
+  /// We avoid waiting for previous completion by using a dedicated player resource.
   static void successSoundHumanVoice() async {
     _checkIsInit();
     await _scanSuccessAudioPlayer.resume();
   }
 
-  /// 扫码失败的人声
-  /// 考虑到扫码频率快 如果使用单例audioplayer则必须等待上一次音频播放完成才能播放下一个
-  /// 导致音频播放节奏跟不上扫码速度 不太符合实际场景 故每次播放都新建一个audioplayer
+  /// Voice prompt for a failed scan
+  /// High-frequency scanning can overlap audio playback.
+  /// We avoid waiting for previous completion by using a dedicated player resource.
   static void errorSoundHumanVoice({bool playErrorSoundDudu = true}) async {
     _checkIsInit();
     await _scanFailureAudioPlayer.resume();
@@ -211,33 +211,33 @@ abstract class PdaUtils {
     }
   }
 
-  /// 获取订阅的tag列表
+  /// Get subscribed tag list
   static List<String> getOnTagList() {
     _checkIsInit();
     return _callback.keys.toList();
   }
 
-  /// 获取初始化日志
+  /// Get initialization logs
   static List<InitLogModel> getInitLogList() {
     _checkIsInit();
     if (_logList.isEmpty) {
-      log('日志列表为空！', name: logTag);
+      log('Log list is empty.', name: logTag);
     }
     return _logList;
   }
 
-  /// 返回系统桌面
+  /// Navigate to system home
   static void navigateToSystemHome() {
     _checkIsInit();
     _methodChannel.invokeMethod('navigateToSystemHome');
   }
 
-  /// 关闭扫码器
+  /// Close scanner
   static void closeScanner() {
     _methodChannel.invokeMethod('closeScanner');
   }
 
-  /// 获取设备条码数据类型
+  /// Convert enum to scanner data type string
   static String _getPdaDataTypeStr(PdaDataType dataType) {
     switch (dataType) {
       case PdaDataType.string:
@@ -248,7 +248,7 @@ abstract class PdaUtils {
   }
 }
 
-/// 日志实体类
+/// Initialization log model
 class InitLogModel {
   InitLogModel({
     String? type,
@@ -266,7 +266,7 @@ class InitLogModel {
 
   @override
   String toString() {
-    return '\n类型：$_type\n内容：$_content\n时间：${DateTime.fromMillisecondsSinceEpoch(_time ?? 0)}';
+    return '\nType: $_type\nContent: $_content\nTime: ${DateTime.fromMillisecondsSinceEpoch(_time ?? 0)}';
   }
 }
 

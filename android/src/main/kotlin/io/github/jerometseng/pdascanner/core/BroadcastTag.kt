@@ -3,8 +3,8 @@ package io.github.jerometseng.pdascanner.core
 import io.github.jerometseng.pdascanner.util.DataUtil
 
 /**
- * 广播数据标签实体
- * @author 曾兴顺
+ * Broadcast data label entity.
+ * @author Zeng Xingshun
  */
 class BroadcastTag(
     val label :String,

@@ -3,28 +3,28 @@ package io.github.jerometseng.pdascanner.pda_type
 import android.os.Build
 
 /**
- * 非广播类型PDA设备检测
- * @author 曾兴顺
+ * PDA device detection for non-broadcast-specific scanners.
+ * @author Zeng Xingshun
  */
 class DeviceDetect {
 
     companion object {
 
         /**
-         * key：品牌名称 与 Build.BRAND 对应
-         * value：型号集合，与 Build.MODEL 对应
-         * 请全部转成大写
+         * key: brand name corresponding to Build.BRAND
+         * value: model list corresponding to Build.MODEL
+         * Values should be uppercase.
          */
         private val testedDevice = mapOf(
-            /* 远望谷 */
+            /* Invengo */
             "ALPS" to listOf("K71V1_64_BSP"),
-            /* 东集 */
+            /* SEUIC */
             "SEUIC" to listOf("CRUISE2 5G", "CRUISE2", "CRUISE GE2", "CRUISE GE")
         )
 
         /**
-         * 判断是否为 Speedata 类型的设备
-         * @author 曾兴顺  2024/02/24
+         * Check whether this is a Speedata device.
+         * @author Zeng Xingshun  2024/02/24
          */
         fun isSpeedataDevice(): Boolean {
             return listOf(
@@ -36,8 +36,8 @@ class DeviceDetect {
         }
 
         /**
-         * 判断是否为 Zebra 类型的设备
-         * @author 曾兴顺  2024/02/24
+         * Check whether this is a Zebra device.
+         * @author Zeng Xingshun  2024/02/24
          */
         fun isZebraDevice(): Boolean {
             return "ZEBRA" == Build.BRAND.uppercase() && listOf(
@@ -54,8 +54,8 @@ class DeviceDetect {
         }
 
         /**
-         * 已测试过的设备
-         * @author 曾兴顺
+         * Devices already tested.
+         * @author Zeng Xingshun
          */
         private fun testedDevice(): Boolean {
             val brand = Build.BRAND.uppercase()
@@ -66,8 +66,8 @@ class DeviceDetect {
 
 
         /**
-         * 判断设备是否支持扫码
-         * @author 曾兴顺  2024/02/04
+         * Check whether the current device supports scanning.
+         * @author Zeng Xingshun  2024/02/04
          */
         fun isThisDeviceSupported(): Boolean {
             return isSpeedataDevice() ||

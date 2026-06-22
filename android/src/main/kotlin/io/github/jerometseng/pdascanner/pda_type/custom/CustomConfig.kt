@@ -10,19 +10,19 @@ import io.github.jerometseng.pdascanner.pda_type.CodeEmitterManager
 import io.github.jerometseng.pdascanner.util.DataUtil
 
 /**
- * 自定义扫描器配置（广播）
- * @author 曾兴顺
+ * Custom scanner configuration (broadcast).
+ * @author Zeng Xingshun
  */
 class CustomConfig(
-    // 广播行为
+    // Broadcast action
     private val action: String,
-    // 数据标签
+    // Data label
     private val label: String,
-    // 上下文
+    // Context
     private val context: Context,
-    // 与flutter通信的通道
+    // Method channel for Flutter communication
     private val methodChannel: MethodChannel,
-    // 数据类型
+    // Data type
     private val dataType: DataUtil.IntentDataType = DataUtil.IntentDataType.STRING
 ) : CodeEmitterManager(methodChannel) {
 
@@ -38,9 +38,9 @@ class CustomConfig(
             this.broadcastReceiver =
                 CustomBroadcastReceiver(listOf(BroadcastTag(label,dataType)), methodChannel)
 
-            // 标记广播是否注册成功
+            // Mark whether registration succeeds
             var registerSuccess = false
-            // android 13 以上用该方法注册广播
+            // Register broadcast this way on Android 13+
             try {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                     context.registerReceiver(
@@ -51,15 +51,15 @@ class CustomConfig(
                 }
             } catch (ignored: Exception) {
             }
-            // 如果没有注册成功 [ android 13 以下用该方法注册广播]
+            // Fallback registration for Android 12 and below
             if(!registerSuccess){
                 context.registerReceiver(
                     this.broadcastReceiver, intentFilter
                 )
             }
-            logInfo("${logTag}：扫码广播已监听：[$action]\t数据标签：[$label]\t数据类型：${dataType.name}")
+            logInfo("${logTag}: scan broadcast registered: [$action]\tlabel: [$label]\ttype: ${dataType.name}")
         } catch (ex: Exception) {
-            logError("${logTag}：设备初始化失败：${ex}")
+            logError("${logTag}: device initialization failed: ${ex}")
         }
     }
 
@@ -75,7 +75,7 @@ class CustomConfig(
         if (this.broadcastReceiver != null) {
             context.unregisterReceiver(this.broadcastReceiver)
             this.broadcastReceiver = null
-            logInfo("${logTag}：广播已移除...[$action]")
+            logInfo("${logTag}: broadcast removed...[$action]")
         }
     }
 }

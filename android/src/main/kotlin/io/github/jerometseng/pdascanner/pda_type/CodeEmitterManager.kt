@@ -14,90 +14,90 @@ import io.github.jerometseng.pdascanner.pda_type.zebra.ZebraConfig
 import java.util.Date
 
 /**
- * 扫码管理器
- * @author 曾兴顺  2024/01/16
+ * Scanner manager.
+ * @author Zeng Xingshun  2024/01/16
  */
 abstract class CodeEmitterManager(private val methodChannel: MethodChannel) {
 
     companion object {
-        // 与 flutter 通信的管道
+        // Method channel for Flutter communication
         const val CODE_EMITTER_CHANNEL = "io.github.jerometseng/flutter_plugin_pda_scanner"
 
-        // 与 flutter 通信的方法 发送接收到的条码数据
+        // Flutter method: send scanned barcode data
         const val CODE_EMITTER_METHOD = "sendBarcodeToFlutter"
 
-        // 与 flutter 通信的方法 发送日志
+        // Flutter method: send logs
         const val CODE_LOG_METHOD = "sendLogToFlutter"
 
-        // 查询 PDA 是否支持扫码
+        // Check whether PDA supports scanning
         const val IS_PDA_SUPPORTED = "isPDASupported"
 
-        // 查询系统版本
+        // Get system version
         const val GET_PLATFORM_VERSION = "getPlatformVersion"
 
-        // 查询设备型号
+        // Get device model
         const val GET_PDA_MODEL = "getPDAModel"
 
-        // 初始化扫码器
+        // Initialize scanner
         const val INIT_SCANNER = "initScanner"
 
-        // 自定义广播初始化
+        // Custom broadcast initialization
         const val INIT_SCANNER_CUSTOM = "initScannerCustom"
 
-        // 手动关闭
+        // Manual close
         const val CLOSE_SCANNER = "closeScanner"
 
-        // 正常返回系统桌面 不退出程序
+        // Navigate to system home without exiting app
         const val NAVIGATE_TO_SYSTEM_HOME = "navigateToSystemHome"
 
-        // 错误提示音
+        // Error alert sound
         const val ERROR_SOUND = "errorSound"
 
-        // 设置日志标识
+        // Log tag
         const val LOG_TAG = "PDA_SCANNER#"
 
         /**
-         * 初始化扫描管理器
-         * 如果型号匹配 则加载对应配置，如果没有对应型号，则默认加载通用广播
-         * @author 曾兴顺  2024/08/22
+         * Initialize scanner manager.
+         * If the model matches, load dedicated config; otherwise use common broadcast config.
+         * @author Zeng Xingshun  2024/08/22
          */
         fun initCodeEmitterManager(
             context: Context,
             methodChannel: MethodChannel,
         ): CodeEmitterManager {
-            // 初始化扫码器
+            // Initialize scanner
             return if (DeviceDetect.isSpeedataDevice()) {
-                // 思必拓扫码器
+                // Speedata scanner
                 SpeedataConfig(context, methodChannel)
             } else if (DeviceDetect.isZebraDevice()) {
-                // 斑马扫码器
+                // Zebra scanner
                 ZebraConfig(context, methodChannel)
             }else {
-                // 通用配置扫码器
+                // Common scanner configuration
                 CommonConfig(context,methodChannel)
             }
         }
 
 
         /**
-         * PDA是否支持扫码：
-         * @author 曾兴顺  2024/01/16
+         * Whether PDA scanning is supported.
+         * @author Zeng Xingshun  2024/01/16
          */
         fun isPDASupported(): Boolean {
             return DeviceDetect.isThisDeviceSupported()
         }
     }
 
-    // 打开扫码器 一开始调用
+    // Open scanner (initial call)
     abstract fun open()
 
-    // 暂时关闭 如后台运行程序
+    // Temporarily close (e.g., app in background)
     abstract fun detach()
 
-    // 重新打开 如将后台运行的程序唤醒
+    // Re-open (e.g., app resumed)
     abstract fun reConnect()
 
-    // 关闭扫码器 释放资源
+    // Close scanner and release resources
     abstract fun close()
 
     fun logInfo(infoMessage: String) {
@@ -122,7 +122,7 @@ abstract class CodeEmitterManager(private val methodChannel: MethodChannel) {
         }
     }
 
-    // 发送初始化日志给flutter
+    // Send initialization logs to Flutter
     private fun sendLogMessage(logDesc: String) {
         methodChannel.invokeMethod(CODE_LOG_METHOD, logDesc)
     }

@@ -27,60 +27,60 @@ import io.github.jerometseng.pdascanner.util.NotificationUtil
 
 
 /**
- * PDA 扫码插件
- * @author 曾兴顺
+ * PDA scanning plugin.
+ * @author Zeng Xingshun
  */
 class PdaScannerPlugin : FlutterPlugin, ActivityAware {
 
     private var methodChannel: MethodChannel? = null
     private var notificationUtil: NotificationUtil? = null
 
-    // 扫码触发管理器
+    // Scan emitter manager
     private var codeEmitterManager: CodeEmitterManager? = null
     private var binaryMessenger: BinaryMessenger? = null
 
-    // 是否进行了初始化操作
+    // Whether initialization has completed
     private var initFlag: Boolean = false
 
     // Activity
     private var activity: Activity? = null
 
     /**
-     * 连接上flutter引擎
-     * @author 曾兴顺  2024/01/17
+     * Attached to the Flutter engine.
+     * @author Zeng Xingshun  2024/01/17
      */
     override fun onAttachedToEngine(flutterPluginBinding: FlutterPlugin.FlutterPluginBinding) {
         try {
             binaryMessenger = flutterPluginBinding.binaryMessenger
-            // 设置通道 与 flutter ui 进行通信
+            // Set up the method channel for Flutter UI communication
             methodChannel =
                 MethodChannel(flutterPluginBinding.binaryMessenger, CODE_EMITTER_CHANNEL)
             methodChannel?.setMethodCallHandler { methodCall, result ->
                 when (methodCall.method) {
-                    // PDA是否支持扫码
+                    // Whether the PDA supports scanning
                     IS_PDA_SUPPORTED -> result.success(CodeEmitterManager.isPDASupported())
-                    // 获取PDA型号
+                    // Get PDA model
                     GET_PDA_MODEL -> result.success(Build.MODEL)
-                    // 获取系统版本
+                    // Get system version
                     GET_PLATFORM_VERSION -> result.success("Android ${Build.VERSION.RELEASE}")
-                    // 自动初始化PDA
+                    // Auto-initialize PDA scanner
                     INIT_SCANNER -> result.success(initScanner())
-                    // 根据广播action和label初始化PDA
+                    // Initialize by broadcast action and label
                     INIT_SCANNER_CUSTOM -> {
                         val action = methodCall.argument<String>("action")
                         val label = methodCall.argument<String>("label")
                         val dataType = methodCall.argument<String>("dataType") ?: "STRING"
                         if (action.isNullOrBlank() && label.isNullOrBlank()) {
-                            Log.e(LOG_TAG, "请传入正确的action地址和正确的label标签")
+                            Log.e(LOG_TAG, "Please provide a valid action and label")
                         } else {
                             result.success(initScannerCustom(action!!, label!!, dataType))
                         }
                     }
-                    // 关闭扫描器
+                    // Close scanner
                     CLOSE_SCANNER -> this.codeEmitterManager?.close()
-                    // 返回桌面的方法
+                    // Navigate to system home
                     NAVIGATE_TO_SYSTEM_HOME -> navigateToSystemHome()
-                    // 嘟嘟错误提示音
+                    // Dudu error alert sound
                     ERROR_SOUND -> notificationUtil?.errorSound()
                 }
             }
@@ -91,8 +91,8 @@ class PdaScannerPlugin : FlutterPlugin, ActivityAware {
     }
 
     /**
-     * 连接到activity后设置activity实例
-     * @author 曾兴顺  2024/01/16
+     * Set activity instance after attaching to activity.
+     * @author Zeng Xingshun  2024/01/16
      */
     override fun onAttachedToActivity(binding: ActivityPluginBinding) {
         try {
@@ -105,8 +105,8 @@ class PdaScannerPlugin : FlutterPlugin, ActivityAware {
     }
 
     /**
-     * 断开引擎
-     * @author 曾兴顺  2024/01/17
+     * Detached from engine.
+     * @author Zeng Xingshun  2024/01/17
      */
     override fun onDetachedFromEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         methodChannel?.setMethodCallHandler(null)
@@ -121,50 +121,50 @@ class PdaScannerPlugin : FlutterPlugin, ActivityAware {
     }
 
     /**
-     * 检测到activity断开
-     * @author 曾兴顺  2024/01/16
+     * Called when activity is detached.
+     * @author Zeng Xingshun  2024/01/16
      */
     override fun onDetachedFromActivity() {
         try {
-            // 关闭扫码管理器
+            // Close scanner manager
             codeEmitterManager?.close()
-            Log.i(LOG_TAG, "onDetachedFromActivity方法：已断开与Activity的连接...")
+            Log.i(LOG_TAG, "onDetachedFromActivity: disconnected from Activity")
             activity = null
         } catch (ex: Exception) {
             Log.e(LOG_TAG, ex.toString())
         }
     }
 
-    // 初始化扫码器
+    // Initialize scanner
     private fun initScanner(): Boolean {
         if (initFlag) {
             return true
         }
         if (activity?.applicationContext != null) {
-            // 初始化扫码管理器
+            // Initialize scanner manager
             return try {
                 codeEmitterManager = CodeEmitterManager.initCodeEmitterManager(
                     activity!!,
                     methodChannel!!
                 )
-                // 开启扫码器
+                // Open scanner
                 codeEmitterManager?.open()
                 initFlag = true
                 true
             } catch (ex: Throwable) {
-                Log.e(LOG_TAG, "初始化扫码器出错：$ex")
+                Log.e(LOG_TAG, "Failed to initialize scanner: $ex")
                 false
             }
         } else {
-            Log.e(LOG_TAG, "activity对象为空！")
+            Log.e(LOG_TAG, "Activity instance is null")
             return false
         }
     }
 
-    // 自定义扫描器初始化(广播)
+    // Custom scanner initialization (broadcast)
     private fun initScannerCustom(action: String, label: String, dataTypeStr: String): Boolean {
         if (activity?.applicationContext != null) {
-            // 初始化扫码管理器
+            // Initialize scanner manager
             return try {
                 this.codeEmitterManager?.close()
                 codeEmitterManager = CustomConfig(
@@ -174,32 +174,32 @@ class PdaScannerPlugin : FlutterPlugin, ActivityAware {
                     methodChannel!!,
                     DataUtil.IntentDataType.valueOf(dataTypeStr)
                 )
-                // 开启扫码器
+                // Open scanner
                 codeEmitterManager?.open()
                 initFlag = true
                 true
             } catch (ex: Throwable) {
-                Log.e(LOG_TAG, "initScannerCustom出错：$ex")
+                Log.e(LOG_TAG, "initScannerCustom failed: $ex")
                 false
             }
         } else {
-            Log.e(LOG_TAG, "activity对象为空！")
+            Log.e(LOG_TAG, "Activity instance is null")
             return false
         }
     }
 
     /**
-     * 返回系统桌面 而不退出程序
-     * @author 曾兴顺
+     * Navigate to the system home screen without exiting the app.
+     * @author Zeng Xingshun
      */
     private fun navigateToSystemHome() {
-        // 创建Intent对象
+        // Create Intent
         val intent = Intent()
-        // 设置Intent动作
+        // Set Intent action
         intent.setAction(Intent.ACTION_MAIN)
-        // 设置Intent种类
+        // Set Intent category
         intent.addCategory(Intent.CATEGORY_HOME)
-        //标记
+        // Add flag
         intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         activity?.startActivity(intent)
     }

@@ -140,8 +140,8 @@ class _DeviceInfoPageState extends State<DeviceInfoPage> {
   PreferredSize buildHomeAppBar(){
     return BrnAppBar(
       themeData: BrnAppBarConfig.dark(),
-      //文本title
-      title: '设备详情',
+      // Title text
+      title: 'Device Info',
     );
   }
 

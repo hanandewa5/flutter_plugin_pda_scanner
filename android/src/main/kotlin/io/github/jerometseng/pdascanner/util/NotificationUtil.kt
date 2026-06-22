@@ -11,7 +11,7 @@ class NotificationUtil {
     private val tag = "NotificationUtil"
     private val toneGenerator:ToneGenerator = ToneGenerator(AudioManager.STREAM_NOTIFICATION,100)
 
-    // 监视器对象锁
+    // Tone generator lock
     private val toneGeneratorLock = Any()
 
     fun errorSound(){

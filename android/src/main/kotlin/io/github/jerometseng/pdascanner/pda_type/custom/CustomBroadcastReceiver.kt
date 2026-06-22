@@ -8,15 +8,15 @@ import io.github.jerometseng.pdascanner.core.BroadcastTag
 import io.github.jerometseng.pdascanner.util.DataUtil
 
 /**
- * 自定义广播接收器
- * @author 曾兴顺
+ * Custom broadcast receiver.
+ * @author Zeng Xingshun
  */
 class CustomBroadcastReceiver(
     private val tags: List<BroadcastTag>,
     private val methodChannel: MethodChannel,
 ) : BroadcastReceiver() {
     override fun onReceive(context: Context?, intent: Intent?) {
-        // 获取数据
+        // Read and forward data
         DataUtil.sendDataFromIntent(intent, tags,methodChannel)
     }
 

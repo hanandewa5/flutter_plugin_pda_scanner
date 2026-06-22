@@ -3,20 +3,21 @@ package io.github.jerometseng.pdascanner.core
 import io.github.jerometseng.pdascanner.util.DataUtil
 
 /**
- * 广播容器
- * 所有的广播都要放在这里
- * @author 曾兴顺
+ * Broadcast container.
+ * All broadcast definitions should be registered here.
+ * @author Zeng Xingshun
  */
 class ActionContainer {
     companion object {
         /**
-         * 广播行为和数据标签容器
-         * 如果已经集成的型号匹配不上 则加载该扫码配置，加入以下所有广播
+         * Broadcast action and data-label mapping container.
+         * If the device model does not match integrated implementations,
+         * this fallback scanning config loads all broadcasts below.
          */
         val broadCastActionAndDataLabelMap = mapOf(
-            // ChainWay 广播
+            // ChainWay broadcast
             "com.scanner.broadcast" to listOf(BroadcastTag("data")),
-            // 海康广播
+            // Hikvision broadcast
             "com.service.scanner.data" to listOf(BroadcastTag("ScanCode")),
             "android.intent.action.SCANNER_SERVICE" to listOf(
                 BroadcastTag("barcode"),
@@ -28,18 +29,18 @@ class ActionContainer {
                 BroadcastTag("barcode_string"),
                 BroadcastTag("data")
             ),
-            // 远望谷广播
+            // Invengo broadcast
             "com.rfid.SCAN" to listOf(
                 BroadcastTag(
                     "data",
                     dataType = DataUtil.IntentDataType.BYTE_ARRAY
                 )
             ),
-            // 东集SEUIC广播
+            // SEUIC broadcast
             "com.android.scanner.service_settings" to listOf(BroadcastTag("scannerdata")),
             "com.android.server.scannerservice.broadcast" to listOf(BroadcastTag("scannerdata")),
             "barcode_broadcast" to listOf(BroadcastTag("scannerdata")),
-            // 优博讯广播
+            // UROVO broadcast
             "android.intent.ACTION_DECODE_DATA" to listOf(
                 BroadcastTag("value"),
                 BroadcastTag("barcode_string"),
@@ -47,18 +48,18 @@ class ActionContainer {
                 BroadcastTag("scannerdata")
             ),
             "android.senraise.scan" to listOf(BroadcastTag("result")),
-            // SUNMI商米广播
+            // SUNMI broadcast
             "com.sunmi.scanner.ACTION_DATA_CODE_RECEIVED" to listOf(BroadcastTag("data")),
             // NewBland
             "nlscan.action.SCANNER_RESULT" to listOf(
                 BroadcastTag("SCAN_BARCODE1"),
                 BroadcastTag("android.intent.extra.SCAN_BROADCAST_DATA")
             ),
-            // IDATA 盈达
+            // IDATA
             "android.intent.action.SCANRESULT" to listOf(BroadcastTag("value")),
             // MOBYDATA
             "com.android.decodewedge.decode_action" to listOf(BroadcastTag("com.android.decode.intentwedge.barcode_string")),
-            // JOYREE 巨历
+            // JOYREE
             "android.intent.action.BARCODEDATA" to listOf(BroadcastTag("barcode_result")),
             // N60
             "scan.rcv.message" to listOf(
@@ -73,12 +74,12 @@ class ActionContainer {
             "com.barcode.sendBroadcast" to listOf(BroadcastTag("BARCODE")),
             // SHINIOW
             "com.android.server.scannerservice.shinow" to listOf(BroadcastTag("scannerdata")),
-            // 西域ehsy
+            // EHSY
             "com.ehsy.warehouse.action.BARCODE_DATA" to listOf(BroadcastTag("data")),
-            // 霍尼韦尔
+            // Honeywell
             "com.honeywell.decode.intent.action.EDIT_DATA" to listOf(BroadcastTag("data")),
             "com.honeywell.scan.broadcast" to listOf(BroadcastTag("data")),
-            // 凯立
+            // Kaili
             "com.android.receive_scan_action" to listOf(BroadcastTag("data")),
             // ZKC
             "com.zkc.scancode" to listOf(BroadcastTag("code")),

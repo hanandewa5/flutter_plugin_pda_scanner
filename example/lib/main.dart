@@ -6,7 +6,7 @@ import 'package:pda_scanner_example/pages/home_page.dart';
 
 void main() async {
   await PdaUtils.init();
-  runApp(const MyApp(title: "PDA扫码示例"));
+  runApp(const MyApp(title: "PDA Scanner Demo"));
 }
 
 class MyApp extends StatelessWidget {

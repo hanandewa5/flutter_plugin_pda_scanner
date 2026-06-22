@@ -9,9 +9,9 @@ import io.flutter.plugin.common.MethodChannel
 import io.github.jerometseng.pdascanner.pda_type.CodeEmitterManager
 
 class ChainwayConfig(
-    // 上下文
+    // Context
     private val context: Context,
-    // 与flutter通信的通道
+    // Method channel for Flutter communication
     private val methodChannel: MethodChannel
 ) : CodeEmitterManager(methodChannel) {
     private val TAG = "CHAINWAY"
@@ -44,9 +44,9 @@ class ChainwayConfig(
                 val intentFilter = IntentFilter("com.scanner.broadcast")
 
                 this.barcodeDataReceiver = ChainwayBroadcastReceiver(methodChannel)
-// 标记广播是否注册成功
+                // Mark whether registration succeeds
                 var registerSuccess = false
-                // android 13 以上用该方法注册广播
+                // Register broadcast this way on Android 13+
                 try {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                         context.registerReceiver(
@@ -57,16 +57,16 @@ class ChainwayConfig(
                     }
                 } catch (ignored: Exception) {
                 }
-                // 如果没有注册成功 [ android 13 以下用该方法注册广播]
+                // Fallback registration for Android 12 and below
                 if(!registerSuccess){
                     context.registerReceiver(
                         this.barcodeDataReceiver, intentFilter
                     )
                 }
-                logInfo("${TAG}：扫码事件广播已监听...[com.scanner.broadcast]")
+                logInfo("${TAG}: scan event broadcast registered...[com.scanner.broadcast]")
             }
         } catch (ex: Exception) {
-            logError("${TAG}：open时出错，${ex.message}")
+            logError("${TAG}: error in open, ${ex.message}")
         }
     }
 
@@ -82,7 +82,7 @@ class ChainwayConfig(
         this.scannerUtility?.close(context)
         this.scannerUtility = null
         context.unregisterReceiver(barcodeDataReceiver)
-        log("info","$TAG：广播已移除")
+        log("info","$TAG: broadcast removed")
     }
 
 }

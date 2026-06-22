@@ -5,7 +5,7 @@
         <package android:name="com.symbol.emdk.emdkservice" />
     </queries>
     <application
-        android:label="PDA扫码示例"
+        android:label="PDA Scanner Demo"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
         >

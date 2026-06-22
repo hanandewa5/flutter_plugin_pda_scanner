@@ -7,19 +7,19 @@ import io.flutter.plugin.common.MethodChannel
 import io.github.jerometseng.pdascanner.pda_type.CodeEmitterManager
 
 class SpeedataConfig(
-    // 上下文
+    // Context
     private val context: Context,
-    // 与flutter通信的通道
+    // Method channel for Flutter communication
     private val methodChannel: MethodChannel
 
 ) : CodeEmitterManager(methodChannel) {
 
     private val logTag = "SPEEDATA"
 
-    // 是否要触发扫码
+    // Whether scan callbacks are enabled
     var flag: Boolean = false
 
-    // Speedata扫码器
+    // Speedata scanner
     private lateinit var scanCode: ScanDecode
 
     override fun open() {
@@ -28,7 +28,7 @@ class SpeedataConfig(
             this.scanCode.initService("true")
             this.flag = true
             this.scanCode.getBarCode(object : OnScanListener {
-                // 监听到扫码回调
+                // Received scan callback
                 override fun getBarcode(barcode: String?) {
                     try {
                         if (barcode != null && this@SpeedataConfig.flag) {
@@ -43,9 +43,9 @@ class SpeedataConfig(
                 }
 
             })
-            logInfo("$logTag：扫码监听器已添加...")
+            logInfo("$logTag: scan listener added...")
         }catch (ex:Exception){
-            logError("$logTag：扫码器开启失败：$ex")
+            logError("$logTag: failed to open scanner: $ex")
         }
     }
 
@@ -59,7 +59,7 @@ class SpeedataConfig(
 
     override fun close() {
         this.scanCode.stopScan()
-        log("info","$logTag：扫码事件已停止")
+        log("info","$logTag: scan events stopped")
     }
 
 }

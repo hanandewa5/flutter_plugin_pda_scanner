@@ -9,13 +9,13 @@ import io.github.jerometseng.pdascanner.core.ActionContainer.Companion.broadCast
 import io.github.jerometseng.pdascanner.pda_type.CodeEmitterManager
 
 /**
- * 通用广播配置
- * @author: 曾兴顺
+ * Common broadcast configuration.
+ * @author: Zeng Xingshun
  */
 class CommonConfig(
-    // 上下文
+    // Context
     private val context: Context,
-    // 与flutter通信的通道
+    // Method channel for Flutter communication
     private val methodChannel: MethodChannel
 ) : CodeEmitterManager(methodChannel) {
 
@@ -31,9 +31,9 @@ class CommonConfig(
                     intentFilter.addAction(it)
                 }
                 this.broadcastReceiver = CommonBroadcastReceiver(methodChannel)
-                // 标记广播是否注册成功
+                // Mark whether registration succeeds
                 var registerSuccess = false
-                // android 13 以上用该方法注册广播
+                // Register broadcast this way on Android 13+
                 try {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                         context.registerReceiver(
@@ -44,16 +44,16 @@ class CommonConfig(
                     }
                 } catch (ignored: Exception) {
                 }
-                // 如果没有注册成功 [ android 13 以下用该方法注册广播]
+                // Fallback registration for Android 12 and below
                 if(!registerSuccess){
                     context.registerReceiver(
                         this.broadcastReceiver, intentFilter
                     )
                 }
-                logInfo("${logTag}：已加载通用广播...")
+                logInfo("${logTag}: common broadcasts loaded...")
             }
         } catch (ex: Exception) {
-            logError("${logTag}：通用广播初始化失败：${ex}")
+            logError("${logTag}: failed to initialize common broadcasts: ${ex}")
         }
     }
 
@@ -69,7 +69,7 @@ class CommonConfig(
         if (this.broadcastReceiver != null) {
             context.unregisterReceiver(this.broadcastReceiver)
             this.broadcastReceiver = null
-            logInfo("${logTag}：通用广播已移除...")
+            logInfo("${logTag}: common broadcasts removed...")
         }
     }
 

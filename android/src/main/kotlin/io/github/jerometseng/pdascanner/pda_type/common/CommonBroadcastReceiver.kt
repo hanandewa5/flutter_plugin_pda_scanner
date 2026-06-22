@@ -8,15 +8,15 @@ import io.github.jerometseng.pdascanner.core.ActionContainer.Companion.broadCast
 import io.github.jerometseng.pdascanner.util.DataUtil
 
 /**
- * 通用广播
- * @author 曾兴顺
+ * Common broadcast receiver.
+ * @author Zeng Xingshun
  */
 class CommonBroadcastReceiver(
     private val methodChannel: MethodChannel
 ) : BroadcastReceiver() {
     override fun onReceive(context: Context?, intent: Intent?) {
         if (intent != null) {
-            // 发送数据
+            // Send parsed data
             DataUtil.sendDataFromIntent(
                 intent,
                 broadCastActionAndDataLabelMap[intent.action],

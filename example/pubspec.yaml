@@ -17,19 +17,19 @@ environment:
 dependencies:
   flutter_native_splash: ^2.3.9
   path: any
-  # 路径管理器
+  # Path manager
   path_provider: ^2.1.2
-  # 嵌入式数据库
+  # Embedded database
   sqflite: ^2.4.1
-  # 状态管理
+  # State management
   get: ^4.6.6
-  # 获取设备信息
+  # Device information
   device_info_plus: ^11.2.0
-  # 贝壳组件库
+  # Bruno component library
   bruno: ^3.4.3
-  # getwidget 组件库
+  # GetWidget component library
   getwidget: ^5.0.0
-  # get_storage使用
+  # get_storage usage
   get_storage: ^2.1.1
   flutter:
     sdk: flutter

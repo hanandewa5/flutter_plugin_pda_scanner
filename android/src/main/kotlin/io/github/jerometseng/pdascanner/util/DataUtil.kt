@@ -9,34 +9,34 @@ import io.github.jerometseng.pdascanner.pda_type.CodeEmitterManager.Companion.LO
 import java.nio.charset.Charset
 
 /**
- * 获取数据的工具类
- * @author 曾兴顺
+ * Utility class for extracting scanner data.
+ * @author Zeng Xingshun
  */
 class DataUtil {
     companion object {
 
-        // 锁对象
+        // Lock object
         private val lock = Any()
 
-        // 上一次发送条码的时间戳
+        // Timestamp of the last emitted barcode
         @Volatile
         private var lastEmitTimeStamp: Long? = 0
 
-        // 上一次发送条码的内容
+        // Content of the last emitted barcode
         @Volatile
         private var lastEmitBarcode: String? = ""
 
 
         /**
-         * 从intent中获取数据并发送给flutter
-         * @author 曾兴顺
+         * Extract data from intent and send it to Flutter.
+         * @author Zeng Xingshun
          */
         fun sendDataFromIntent(
             intent: Intent?,
             broadCastTag: List<BroadcastTag>?,
             methodChannel: MethodChannel
         ) {
-            val action = intent?.action ?: "未知广播"
+            val action = intent?.action ?: "unknown broadcast"
             broadCastTag?.forEach {
                 try {
                     var data = if (it.dataType == IntentDataType.BYTE_ARRAY) {
@@ -49,19 +49,19 @@ class DataUtil {
                     }
                     data = data.trim()
                     if (data.isNotBlank() && isNotConflict(data)) {
-                        Log.d(LOG_TAG, "触发广播：[$action]\t数据：$data")
+                        Log.d(LOG_TAG, "Broadcast triggered: [$action]\tdata: $data")
                         methodChannel.invokeMethod(CodeEmitterManager.CODE_EMITTER_METHOD, data)
                     }
                 } catch (ex: Throwable) {
-                    Log.e(LOG_TAG, "从广播[${action}]获取数据时发生错误：$ex")
+                    Log.e(LOG_TAG, "Error reading data from broadcast [${action}]: $ex")
                 }
             }
         }
 
         /**
-         * 因为同时添加了多个action 不排除会有冲突的情况
-         * 判断如果上次触发的时间与当前触发时间间隔小于 200 ms 则代表同一时刻触发了多次
-         * 则丢弃
+         * Multiple actions may trigger at the same time.
+         * If the gap between two events is below 200 ms and content is the same,
+         * treat it as a duplicate and drop it.
          */
         private fun isNotConflict(data: String?): Boolean {
             synchronized(lock){
@@ -78,8 +78,8 @@ class DataUtil {
     }
 
     /**
-     * intent中的数据类型
-     * String类型和ByteArray类型
+     * Data types supported in intent extras.
+     * String and ByteArray.
      */
     enum class IntentDataType {
         STRING, BYTE_ARRAY

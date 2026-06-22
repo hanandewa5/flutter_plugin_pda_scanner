@@ -1,4 +1,4 @@
-// 定义一个异步函数来获取数据库路径
+// Define async helpers for database path and initialization
 
 import 'package:sqflite/sqflite.dart';
 
@@ -13,14 +13,14 @@ class CommonDBManager{
   }
 
   static Future<Database> _createCommonDatabase() async {
-    // 获取数据库路径
+    // Resolve database path
     final path = await getDatabasePath('common.db');
 
-    // 打开数据库
+    // Open database
     final database = openDatabase(
       path,
       version: 1,
-      // 当数据库第一次被创建时，执行创建表的操作
+      // Create table on first database creation
       onCreate: (db, version) {
         db.execute(TABLE_CREATE_SQL);
       },

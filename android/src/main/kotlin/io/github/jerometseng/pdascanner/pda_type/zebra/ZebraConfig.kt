@@ -23,7 +23,7 @@ import kotlinx.coroutines.withContext
 import io.github.jerometseng.pdascanner.pda_type.CodeEmitterManager
 
 /**
- * 加上keep注解是为了不让gradle打包时丢掉该类
+ * Keep this class during Gradle packaging/proguard shrinking.
  */
 @Keep
 class ZebraConfig (
@@ -38,32 +38,32 @@ class ZebraConfig (
 
     private val logTag = "ZEBRA"
 
-    // emdk 管理器
+    // EMDK manager
     private var emdkManager: EMDKManager? = null
 
-    // 条码管理器
+    // Barcode manager
     private var barcodeManager: BarcodeManager? = null
 
-    // 扫码器
+    // Scanner
     private var scanner: Scanner? = null
 
-    // -- 继承自 CodeEmitterManager --
+    // -- Overrides from CodeEmitterManager --
     override fun open() {
         try {
             val emdkResults = EMDKManager.getEMDKManager(context, this)
             if (emdkResults.statusCode == EMDKResults.STATUS_CODE.SUCCESS) {
-                logInfo("${logTag}：EMDK实例获取成功！")
+                logInfo("${logTag}: EMDK instance acquired successfully")
             }else{
-                logError("${logTag}：获取EMDK实例失败！")
+                logError("${logTag}: failed to acquire EMDK instance")
             }
         } catch (ex: Exception) {
-            logError("${logTag}：获取EMDK实例错误: $ex")
+            logError("${logTag}: error acquiring EMDK instance: $ex")
         }
     }
 
     // =======================
 
-    // -- 打开EMDK服务 --
+    // -- EMDK open callback --
     override fun onOpened(emdk: EMDKManager?) {
         try {
             this.emdkManager = emdk
@@ -71,7 +71,7 @@ class ZebraConfig (
                 emdkManager?.getInstance(EMDKManager.FEATURE_TYPE.BARCODE) as BarcodeManager
             if(this.barcodeManager != null){
                 this.barcodeManager?.addConnectionListener(this)
-                logInfo("ZEBRA：barcodeManager连接器添加（EMDK服务打开成功）")
+                logInfo("ZEBRA: barcodeManager connection listener added (EMDK opened)")
                 this.startScan()
             }
         } catch (ex: Exception) {
@@ -93,7 +93,7 @@ class ZebraConfig (
         this.barcodeManager?.removeConnectionListener(this)
         this.barcodeManager = null
         this.emdkManager?.release(EMDKManager.FEATURE_TYPE.BARCODE)
-        log("info","$logTag：扫码事件已停止...")
+        log("info","$logTag: scan events stopped...")
     }
 
 
@@ -103,14 +103,14 @@ class ZebraConfig (
             this.barcodeManager = null
             this.emdkManager?.release(EMDKManager.FEATURE_TYPE.BARCODE)
             this.emdkManager = null
-            logInfo("${logTag}：资源已释放")
+            logInfo("${logTag}: resources released")
         } catch (ex: Exception) {
-            logError("${logTag}：onClosed时发生错误！${ex.message}")
+            logError("${logTag}: error in onClosed: ${ex.message}")
         }
     }
     // =======================
 
-    // -- 继承自 DataListener --
+    // -- Overrides from DataListener --
     @OptIn(DelicateCoroutinesApi::class)
     override fun onData(scanDataCollection: ScanDataCollection?) {
         try {
@@ -129,7 +129,7 @@ class ZebraConfig (
         }
     }
 
-    // -- 继承自 StatusListener --
+    // -- Overrides from StatusListener --
     override fun onStatus(statusData: StatusData?) {
         try {
             if (statusData != null) {
@@ -146,7 +146,7 @@ class ZebraConfig (
         }
     }
 
-    // -- 继承自 ScannerConnectionListener --
+    // -- Overrides from ScannerConnectionListener --
     override fun onConnectionChange(scannerInfo: ScannerInfo?, connectionState: ConnectionState?) {
         try {
             when(connectionState){
@@ -159,62 +159,62 @@ class ZebraConfig (
         }
     }
 
-    // 注销扫描
+    // Deinitialize scanner
     private fun deInitScanner(){
         try {
             scanner?.cancelRead()
             scanner?.disable()
         }catch (e:Exception){
-            logError("ZEBRA：deInitScanner 01:${e.message}")
+            logError("ZEBRA: deInitScanner 01: ${e.message}")
         }
         try{
             scanner?.removeDataListener(this)
             scanner?.removeStatusListener(this)
         }catch (e:Exception){
-            logError("ZEBRA：deInitScanner 02:${e.message}")
+            logError("ZEBRA: deInitScanner 02: ${e.message}")
         }
         try{
             scanner?.release()
         }catch (e:Exception){
-            logError("ZEBRA：deInitScanner 03:${e.message}")
+            logError("ZEBRA: deInitScanner 03: ${e.message}")
         }
         scanner = null
     }
 
-    // 启动扫描
+    // Start scanning
     private fun startScan() {
         try{
             if (this.scanner == null) {
                 initScanner()
             }
         }catch (e:Exception){
-            logError("startScan：${e}")
+            logError("startScan: ${e}")
         }
     }
 
-    // 初始化扫描
+    // Initialize scanner
     private fun initScanner(){
         try {
             if(scanner == null){
                 scanner = barcodeManager?.getDevice(BarcodeManager.DeviceIdentifier.DEFAULT)
                 if(scanner == null){
-                    logInfo("扫描仪获取失败！")
+                    logInfo("Failed to get scanner device")
                 }else{
-                    logInfo("扫描仪获取成功！")
+                    logInfo("Scanner device acquired")
                 }
                 if(scanner != null){
                     scanner?.addDataListener(this)
                     scanner?.addStatusListener(this)
                     try{
                         scanner?.enable()
-                        logInfo("ZEBRA：数据监听器和状态监听器添加成功！")
+                        logInfo("ZEBRA: data and status listeners added successfully")
                     }catch (e:ScannerException){
-                        logError("ZEBRA：initScanner ${e.message}")
+                        logError("ZEBRA: initScanner ${e.message}")
                     }
                 }
             }
         }catch (e:Exception){
-            logError("initScanner：$e")
+            logError("initScanner: $e")
         }
     }
 }
