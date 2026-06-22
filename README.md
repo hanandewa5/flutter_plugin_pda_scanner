@@ -12,7 +12,7 @@
     <a href="https://gitee.com/zengxingshun/flutter_plugin_pda_scanner/blob/master/LICENSE"><img src="https://img.shields.io/badge/language-dart%20/%20kotlin-red.svg" alt=""></a>
 </p>
 
-#### [Chinese Documentation](https://gitee.com/zengxingshun/flutter_plugin_pda_scanner/blob/master/README.md)
+#### [Forked from this repo](https://gitee.com/zengxingshun/flutter_plugin_pda_scanner)
 
 # Introduction ✨
 
